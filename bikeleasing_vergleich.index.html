@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bike-Leasing Vergleich – multiplai</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f2;color:#1a1a18;padding:2rem 1rem}
+  h1{font-size:22px;font-weight:500;margin-bottom:4px}
+  .subtitle{font-size:14px;color:#5f5e5a;margin-bottom:2rem}
+  .card{background:#fff;border:1px solid #e0ded6;border-radius:14px;padding:1.5rem;margin-bottom:20px}
+  .provider-name{font-size:17px;font-weight:500;margin-bottom:2px}
+  .provider-meta{font-size:12px;color:#888780;margin-bottom:16px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px;font-size:12px;color:#5f5e5a}
+  .leg-item{display:flex;align-items:center;gap:5px}
+  .leg-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+  .group-label{font-size:13px;font-weight:500;color:#1a1a18;margin:12px 0 6px}
+  .tarif-row{display:grid;grid-template-columns:180px 1fr 160px;align-items:center;gap:10px;margin-bottom:5px}
+  .tarif-name{font-size:12px;color:#3d3d3a;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .bar-outer{height:22px;border-radius:5px;overflow:hidden;display:flex}
+  .seg-ag{background:#7BC67E;display:flex;align-items:center;justify-content:center;font-size:10px;color:#F1F8F1;font-weight:500;white-space:nowrap;padding:0 4px;overflow:hidden}
+  .seg-an{background:#1A3A5C;display:flex;align-items:center;justify-content:center;font-size:10px;color:#E8EEF5;font-weight:500;white-space:nowrap;padding:0 4px;overflow:hidden}
+  .seg-save{background:#4A6FA5;display:flex;align-items:center;justify-content:center;font-size:10px;color:#E8EEF5;font-weight:500;white-space:nowrap;padding:0 4px;overflow:hidden}
+  .price-info{font-size:12px;color:#5f5e5a;text-align:right;display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap}
+  .badge-tax{font-size:10px;padding:1px 6px;border-radius:4px;background:#F1F8F1;color:#1B5E20;border:1px solid #A5D6A7;white-space:nowrap}
+  .badge-rec{font-size:10px;padding:1px 6px;border-radius:4px;background:#eeedfe;color:#3c3489;border:1px solid #afa9ec;white-space:nowrap}
+  .badge-link{font-size:10px;padding:1px 6px;border-radius:4px;background:#E8EEF5;color:#1A3A5C;border:1px solid #4A6FA5;white-space:nowrap;cursor:pointer;text-decoration:none}
+  .badge-warn{font-size:10px;padding:1px 6px;border-radius:4px;background:#fdecea;color:#B71C1C;border:1px solid #ef9a9a;white-space:nowrap}
+  .note-row{font-size:11px;color:#888780;padding-left:190px;margin-bottom:8px;margin-top:-2px}
+  .divider{border:none;border-top:1px solid #ede9e0;margin:16px 0}
+  .feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:12px}
+  .feature-item{background:#f5f5f2;border-radius:8px;padding:8px 10px;font-size:12px;color:#3d3d3a;display:flex;align-items:flex-start;gap:6px}
+  .feat-dot{width:6px;height:6px;border-radius:50%;background:#7BC67E;margin-top:4px;flex-shrink:0}
+  .feat-dot-no{background:#d3d1c7}
+  .savings-box{background:#F1F8F1;border:1px solid #A5D6A7;border-radius:10px;padding:1rem 1.25rem;margin-top:14px}
+  .savings-row{display:flex;justify-content:space-between;font-size:12px;color:#3d3d3a;margin-bottom:4px}
+  .savings-total{font-size:14px;font-weight:500;color:#1B5E20;margin-top:6px;padding-top:6px;border-top:1px solid #A5D6A7}
+  .slider-section{margin-top:16px;padding-top:16px;border-top:1px solid #ede9e0}
+  .slider-row{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .slider-row label{font-size:13px;color:#5f5e5a;width:130px;flex-shrink:0}
+  .slider-row input[type=range]{flex:1;accent-color:#7BC67E}
+  .slider-val{font-size:13px;font-weight:500;min-width:50px;text-align:right}
+  .result-bar{height:28px;border-radius:6px;overflow:hidden;display:flex;margin-bottom:6px}
+  .result-labels{display:flex;justify-content:space-between;font-size:12px;color:#5f5e5a;flex-wrap:wrap;gap:4px}
+  .rabatt-box{background:#f5f5f2;border:1px solid #e0ded6;border-radius:10px;padding:1rem 1.25rem}
+  .rabatt-row{display:grid;grid-template-columns:130px 1fr 1fr;gap:8px;align-items:center;font-size:12px;color:#3d3d3a;margin-bottom:6px}
+  .price-old{color:#888780;text-decoration:line-through}
+  .price-new{color:#1B5E20;font-weight:500}
+  .probonio-hint{background:#eeedfe;border:1px solid #afa9ec;border-radius:8px;padding:8px 12px;font-size:12px;color:#3c3489;margin-top:10px;display:flex;align-items:flex-start;gap:6px}
+  @media(max-width:600px){
+    .tarif-row{grid-template-columns:1fr;gap:4px}
+    .note-row{padding-left:0}
+    .rabatt-row{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<h1>Bike-Leasing – Anbietervergleich</h1>
+<p class="subtitle">multiplai · Kostenvergleich, Ersparnis &amp; Vorteile für AG und MA</p>
+
+<div class="legend">
+  <div class="leg-item"><div class="leg-dot" style="background:#7BC67E"></div>Monatliche Kosten MA (per Gehaltsabzug)</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#4A6FA5"></div>Ersparnis MA ggü. Kauf (nach 36 Mo.)</div>
+  <div class="leg-item"><span class="badge-tax">steuerfrei</span> Für MA steuer- &amp; sozialabgabenfrei</div>
+  <div class="leg-item"><span class="badge-rec">Empfehlung</span></div>
+</div>
+
+<!-- RAHMENBEDINGUNGEN -->
+<div class="card" style="border-left:3px solid #7BC67E;border-radius:0 14px 14px 0">
+  <div class="group-label" style="margin-top:0">Allgemeine Vorteile – gilt für alle Anbieter</div>
+  <div class="feature-grid">
+    <div class="feature-item"><div class="feat-dot"></div>Keine monatlichen Kosten für den Arbeitgeber</div>
+    <div class="feature-item"><div class="feat-dot"></div>AG spart Sozialversicherungsbeiträge (~20% der monatl. Leasingrate)</div>
+    <div class="feature-item"><div class="feat-dot"></div>MA zahlt per Gehaltsabzug – steuer- &amp; sozialabgabenfrei</div>
+    <div class="feature-item"><div class="feat-dot"></div>Auch privat nutzbar</div>
+    <div class="feature-item"><div class="feat-dot"></div>Laufzeit: 36 Monate</div>
+    <div class="feature-item"><div class="feat-dot"></div>Übernahme nach Laufzeit möglich</div>
+  </div>
+
+  <div class="savings-box" style="margin-top:14px">
+    <div style="font-size:12px;font-weight:500;color:#1B5E20;margin-bottom:8px">Beispielrechnung AG-Ersparnis (Sozialversicherung)</div>
+    <div class="savings-row"><span>Monatliche Leasingrate (Beispiel)</span><span>67€</span></div>
+    <div class="savings-row"><span>SV-Ersparnis AG pro Monat (~20%)</span><span>13,40€</span></div>
+    <div class="savings-row"><span>SV-Ersparnis AG über 36 Monate</span><span>482,40€</span></div>
+    <div class="savings-total">Ersparnis bei 15 MA über 36 Monate: <strong>7.236€</strong></div>
+  </div>
+
+  <div class="slider-section">
+    <p style="font-size:13px;font-weight:500;margin-bottom:10px">AG-Ersparnis interaktiv berechnen</p>
+    <div class="slider-row">
+      <label>Leasingrate/Mo</label>
+      <input type="range" min="30" max="150" value="67" step="1" id="rate-slider" oninput="calcSavings()">
+      <span class="slider-val" id="rate-val">67€</span>
+    </div>
+    <div class="slider-row">
+      <label>Anzahl MA</label>
+      <input type="range" min="1" max="50" value="15" step="1" id="ma-slider" oninput="calcSavings()">
+      <span class="slider-val" id="ma-val">15</span>
+    </div>
+    <div class="result-labels" style="margin-top:8px">
+      <span>SV-Ersparnis/Mo/MA: <strong id="sv-mo">13,40€</strong></span>
+      <span>Über 36 Mo./MA: <strong id="sv-ma">482,40€</strong></span>
+      <span style="color:#1B5E20;font-weight:500">Gesamt (<span id="sv-n">15</span> MA): <strong id="sv-total">7.236€</strong></span>
+    </div>
+  </div>
+</div>
+
+<!-- JOBRAD -->
+<div class="card">
+  <div class="provider-name">JobRad <span class="badge-rec">Empfehlung</span></div>
+  <div class="provider-meta">Laufzeit 36 Monate · 7.200+ Partnerhändler · keine AG-Fixkosten</div>
+
+  <div class="group-label" style="margin-top:0">Kosten &amp; Ersparnis MA (Beispiel: Radpreis 4.000€)</div>
+
+  <div class="tarif-row">
+    <span class="tarif-name">Monatliche Rate</span>
+    <div class="bar-outer">
+      <div class="seg-an" style="width:100%">67€/Mo vom Gehalt</div>
+    </div>
+    <div class="price-info"><span class="badge-tax">steuerfrei</span></div>
+  </div>
+
+  <div class="tarif-row" style="margin-top:6px">
+    <span class="tarif-name">Ersparnis nach 36 Mo.</span>
+    <div class="bar-outer">
+      <div class="seg-save" style="width:100%">MA spart ca. 1.300€ ggü. Kauf</div>
+    </div>
+    <div class="price-info">Ges. 36 Mo.</div>
+  </div>
+
+  <div class="tarif-row" style="margin-top:6px">
+    <span class="tarif-name">Übernahmepreis</span>
+    <div class="bar-outer">
+      <div class="seg-ag" style="width:100%">720€ nach 36 Monaten</div>
+    </div>
+    <div class="price-info">Restwert</div>
+  </div>
+
+  <div class="feature-grid" style="margin-top:14px">
+    <div class="feature-item"><div class="feat-dot"></div>Versicherung + Pannenhilfe inklusive (Wert ~432€/Jahr)</div>
+    <div class="feature-item"><div class="feat-dot"></div>Rabatte auf Fahrradzubehör</div>
+    <div class="feature-item"><div class="feat-dot"></div>Auch privat nutzbar</div>
+    <div class="feature-item"><div class="feat-dot"></div>7.200+ Partnerhändler in DE</div>
+    <div class="feature-item"><div class="feat-dot"></div>Keine AG-Fixkosten</div>
+  </div>
+</div>
+
+<!-- BIKELEASING -->
+<div class="card">
+  <div class="provider-name">Bikeleasing</div>
+  <div class="provider-meta">Laufzeit 36 Monate · 7.700+ Partnerhändler · keine AG-Fixkosten · über Probonio integrierbar</div>
+
+  <div class="group-label" style="margin-top:0">Kosten &amp; Ersparnis MA (Beispiel: Radpreis 4.000€)</div>
+
+  <div class="tarif-row">
+    <span class="tarif-name">Monatliche Rate</span>
+    <div class="bar-outer">
+      <div class="seg-an" style="width:100%">69€/Mo vom Gehalt</div>
+    </div>
+    <div class="price-info"><span class="badge-tax">steuerfrei</span></div>
+  </div>
+
+  <div class="tarif-row" style="margin-top:6px">
+    <span class="tarif-name">Ersparnis nach 36 Mo.</span>
+    <div class="bar-outer">
+      <div class="seg-save" style="width:100%">MA spart ca. 1.080€ ggü. Kauf</div>
+    </div>
+    <div class="price-info">Ges. 36 Mo.</div>
+  </div>
+
+  <div class="tarif-row" style="margin-top:6px">
+    <span class="tarif-name">Übernahmepreis</span>
+    <div class="bar-outer">
+      <div class="seg-ag" style="width:100%">704€ nach 36 Monaten</div>
+    </div>
+    <div class="price-info">Restwert</div>
+  </div>
+
+  <div class="feature-grid" style="margin-top:14px">
+    <div class="feature-item"><div class="feat-dot"></div>Rabatte auf Fahrradzubehör</div>
+    <div class="feature-item"><div class="feat-dot"></div>Auch privat nutzbar</div>
+    <div class="feature-item"><div class="feat-dot"></div>7.700+ Partnerhändler in DE</div>
+    <div class="feature-item"><div class="feat-dot"></div>Keine AG-Fixkosten</div>
+    <div class="feature-item"><div class="feat-dot-no feat-dot"></div>Versicherung selbst zahlen</div>
+  </div>
+
+  <div class="probonio-hint" style="margin-top:12px">
+    <div style="width:7px;height:7px;border-radius:50%;background:#7F77DD;margin-top:3px;flex-shrink:0"></div>
+    <span>Über <strong>Probonio</strong> integrierbar – kombinierbar mit Firmenfitness, Essenszuschuss, E-Auto-Abo, Urban Sports Club u.v.m. → <a href="firmenfitness_vergleich.html" style="color:#3c3489;text-decoration:underline">Firmenfitness-Übersicht öffnen</a></span>
+  </div>
+</div>
+
+<!-- EASYBIKE -->
+<div class="card">
+  <div class="provider-name">Easybike Leasing</div>
+  <div class="provider-meta">Laufzeit 36 Monate · keine AG-Fixkosten</div>
+
+  <div class="group-label" style="margin-top:0">Kosten &amp; Ersparnis MA (Beispiel: Radpreis 4.000€)</div>
+
+  <div class="tarif-row">
+    <span class="tarif-name">Monatliche Rate</span>
+    <div class="bar-outer">
+      <div class="seg-an" style="width:100%">65€/Mo vom Gehalt</div>
+    </div>
+    <div class="price-info"><span class="badge-tax">steuerfrei</span></div>
+  </div>
+
+  <div class="tarif-row" style="margin-top:6px">
+    <span class="tarif-name">Ersparnis nach 36 Mo.</span>
+    <div class="bar-outer">
+      <div class="seg-save" style="width:100%">MA spart ca. 1.495€ ggü. Kauf</div>
+    </div>
+    <div class="price-info">Ges. 36 Mo.</div>
+  </div>
+
+  <div class="tarif-row" style="margin-top:6px">
+    <span class="tarif-name">Übernahmepreis</span>
+    <div class="bar-outer">
+      <div class="seg-ag" style="width:100%">720€ nach 36 Monaten</div>
+    </div>
+    <div class="price-info">Restwert</div>
+  </div>
+
+  <div class="feature-grid" style="margin-top:14px">
+    <div class="feature-item"><div class="feat-dot"></div>Auch privat nutzbar</div>
+    <div class="feature-item"><div class="feat-dot"></div>Keine AG-Fixkosten</div>
+    <div class="feature-item"><div class="feat-dot-no feat-dot"></div>Versicherung selbst zahlen</div>
+    <div class="feature-item"><div class="feat-dot-no feat-dot"></div>Keine bekannten Zubehör-Rabatte</div>
+  </div>
+</div>
+
+<!-- VERGLEICH ÜBERSICHT -->
+<div class="card">
+  <div class="group-label" style="margin-top:0">Schnellvergleich (Beispiel: Radpreis 4.000€, 36 Monate)</div>
+  <div style="overflow-x:auto;margin-top:8px">
+    <table style="width:100%;font-size:12px;border-collapse:collapse">
+      <thead>
+        <tr style="border-bottom:1px solid #e0ded6">
+          <th style="text-align:left;padding:6px 8px;font-weight:500;color:#5f5e5a"></th>
+          <th style="text-align:center;padding:6px 8px;font-weight:500">JobRad</th>
+          <th style="text-align:center;padding:6px 8px;font-weight:500">Bikeleasing</th>
+          <th style="text-align:center;padding:6px 8px;font-weight:500">Easybike</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:0.5px solid #f0ede6">
+          <td style="padding:6px 8px;color:#5f5e5a">Rate/Mo (MA)</td>
+          <td style="text-align:center;padding:6px 8px">67€</td>
+          <td style="text-align:center;padding:6px 8px">69€</td>
+          <td style="text-align:center;padding:6px 8px;color:#1B5E20;font-weight:500">65€ ✓</td>
+        </tr>
+        <tr style="border-bottom:0.5px solid #f0ede6;background:#f9f9f7">
+          <td style="padding:6px 8px;color:#5f5e5a">Ersparnis MA (36 Mo.)</td>
+          <td style="text-align:center;padding:6px 8px">~1.300€</td>
+          <td style="text-align:center;padding:6px 8px">~1.080€</td>
+          <td style="text-align:center;padding:6px 8px;color:#1B5E20;font-weight:500">~1.495€ ✓</td>
+        </tr>
+        <tr style="border-bottom:0.5px solid #f0ede6">
+          <td style="padding:6px 8px;color:#5f5e5a">Übernahmepreis</td>
+          <td style="text-align:center;padding:6px 8px">720€</td>
+          <td style="text-align:center;padding:6px 8px;color:#1B5E20;font-weight:500">704€ ✓</td>
+          <td style="text-align:center;padding:6px 8px">720€</td>
+        </tr>
+        <tr style="border-bottom:0.5px solid #f0ede6;background:#f9f9f7">
+          <td style="padding:6px 8px;color:#5f5e5a">Versicherung inkl.</td>
+          <td style="text-align:center;padding:6px 8px;color:#1B5E20">✓</td>
+          <td style="text-align:center;padding:6px 8px;color:#B71C1C">✗</td>
+          <td style="text-align:center;padding:6px 8px;color:#B71C1C">✗</td>
+        </tr>
+        <tr style="border-bottom:0.5px solid #f0ede6">
+          <td style="padding:6px 8px;color:#5f5e5a">Zubehör-Rabatte</td>
+          <td style="text-align:center;padding:6px 8px;color:#1B5E20">✓</td>
+          <td style="text-align:center;padding:6px 8px;color:#1B5E20">✓</td>
+          <td style="text-align:center;padding:6px 8px;color:#B71C1C">✗</td>
+        </tr>
+        <tr style="border-bottom:0.5px solid #f0ede6;background:#f9f9f7">
+          <td style="padding:6px 8px;color:#5f5e5a">Partnerhändler</td>
+          <td style="text-align:center;padding:6px 8px">7.200+</td>
+          <td style="text-align:center;padding:6px 8px;color:#1B5E20;font-weight:500">7.700+ ✓</td>
+          <td style="text-align:center;padding:6px 8px;color:#888780">k.A.</td>
+        </tr>
+        <tr style="border-bottom:0.5px solid #f0ede6">
+          <td style="padding:6px 8px;color:#5f5e5a">Probonio-Integration</td>
+          <td style="text-align:center;padding:6px 8px;color:#888780">–</td>
+          <td style="text-align:center;padding:6px 8px;color:#1B5E20">✓</td>
+          <td style="text-align:center;padding:6px 8px;color:#888780">–</td>
+        </tr>
+        <tr>
+          <td style="padding:6px 8px;color:#5f5e5a">Steuerfrei MA</td>
+          <td style="text-align:center;padding:6px 8px;color:#1B5E20">✓</td>
+          <td style="text-align:center;padding:6px 8px;color:#1B5E20">✓</td>
+          <td style="text-align:center;padding:6px 8px;color:#1B5E20">✓</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- BESTEHENDE RABATTE -->
+<div class="card">
+  <div class="provider-name">Bereits verfügbar: Fahrrad-Rabatte über multiplai Benefits</div>
+  <div class="provider-meta">Kein Leasing – direkter Rabatt beim Kauf · über bestehende Mitarbeiterbenefits</div>
+
+  <div class="rabatt-box">
+    <div class="rabatt-row" style="font-weight:500;color:#5f5e5a;font-size:11px;margin-bottom:8px">
+      <span>Marke</span><span>Rabatt</span><span>Beispielpreis</span>
+    </div>
+    <div class="divider" style="margin:0 0 8px"></div>
+
+    <div class="rabatt-row">
+      <span style="font-weight:500">Prophete</span>
+      <div>
+        <div style="margin-bottom:2px">25% auf Fahrräder</div>
+        <div style="color:#5f5e5a">30% auf Zubehör</div>
+      </div>
+      <div>
+        <div><span class="price-old">650€</span> → <span class="price-new">490€</span></div>
+        <div style="color:#5f5e5a;font-size:11px">Zubehör entsprechend</div>
+      </div>
+    </div>
+
+    <div class="divider" style="margin:8px 0"></div>
+
+    <div class="rabatt-row">
+      <span style="font-weight:500">Ghost</span>
+      <div>
+        <div>25% auf Fahrräder</div>
+      </div>
+      <div>
+        <div><span class="price-old">599€</span> → <span class="price-new">449€</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="probonio-hint" style="margin-top:12px">
+    <div style="width:7px;height:7px;border-radius:50%;background:#7F77DD;margin-top:3px;flex-shrink:0"></div>
+    <span>Diese Rabatte ergänzen das Leasing-Angebot – ideal für MA, die ein günstigeres Rad direkt kaufen möchten, ohne Leasingbindung.</span>
+  </div>
+</div>
+
+<p style="font-size:11px;color:#888780;text-align:center;margin-top:1rem">Alle Angaben ohne Gewähr · Ersparnis abhängig von individuellen Steuer- und Gehaltsangaben · Steuerliche Einordnung mit Steuerberater abstimmen</p>
+
+<script>
+function calcSavings() {
+  const rate = parseInt(document.getElementById('rate-slider').value);
+  const ma = parseInt(document.getElementById('ma-slider').value);
+  const svMo = Math.round(rate * 0.20 * 100) / 100;
+  const sv36 = Math.round(svMo * 36 * 100) / 100;
+  const total = Math.round(sv36 * ma * 100) / 100;
+  document.getElementById('rate-val').textContent = rate + '€';
+  document.getElementById('ma-val').textContent = ma;
+  document.getElementById('sv-n').textContent = ma;
+  document.getElementById('sv-mo').textContent = svMo.toFixed(2) + '€';
+  document.getElementById('sv-ma').textContent = sv36.toFixed(2) + '€';
+  document.getElementById('sv-total').textContent = total.toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2}) + '€';
+}
+</script>
+</body>
+</html>
